@@ -62,6 +62,13 @@ function StoryReader() {
               Next
             </button>
           </div>
+          {isLastPage && (
+            <Link 
+            to = {`/quiz/${story.id}`}
+            className="block text-center mt-6 bg-green-600 text-white py-2 rounded hover:bg-green-700">
+              Take the Quiz →
+            </Link>
+          )}
         </div>
       </div>
     </>

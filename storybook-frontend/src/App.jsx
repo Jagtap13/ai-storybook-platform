@@ -4,6 +4,8 @@ import Login from "./pages/login";
 import Dashboard from "./pages/dashboard";
 import Register from "./pages/register";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Quiz from './pages/Quiz'
+import QuizResults from './pages/QuizResults'
 import StoryReader from './pages/StoryReader'
 import "./App.css";
 
@@ -31,6 +33,18 @@ function App() {
             </ProtectedRoute>
           }
         />
+      <Route path="/quiz/:id" 
+      element={
+      <ProtectedRoute>
+        <Quiz />
+        </ProtectedRoute>
+      } />
+      <Route path="/quiz-results/:id" 
+      element={
+      <ProtectedRoute>
+        <QuizResults />
+        </ProtectedRoute>
+      } />
       </Routes>
     </>
   );

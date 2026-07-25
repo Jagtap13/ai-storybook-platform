@@ -13,9 +13,14 @@ class QuizGenerateView(APIView):
 
     def post(self, request, story_id):
         story = Story.objects.get(id=story_id,student=request.user.studentprofile)
+        existing_quiz = Quiz.objects.filter(story=story).first()
+        if existing_quiz:
+            serializer = QuizSerializer(existing_quiz)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
         # TEMPORARY placeholder — will be replaced with real Gemini call later
         quiz = Quiz.objects.create(story=story)
-
+        
         QuizQuestion.objects.create(
             quiz=quiz,
             question_type='mcq',
@@ -28,7 +33,7 @@ class QuizGenerateView(APIView):
             quiz=quiz,
             question_type='true_false',
             question_text='The hero went on a journey.',
-            options=['Ture','False'],
+            options=['True','False'],
             correct_answer='True'
         )
 
