@@ -4,9 +4,10 @@ import Login from "./pages/login";
 import Dashboard from "./pages/dashboard";
 import Register from "./pages/register";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Quiz from './pages/Quiz'
-import QuizResults from './pages/QuizResults'
-import StoryReader from './pages/StoryReader'
+import Quiz from './pages/Quiz';
+import QuizResults from './pages/QuizResults';
+import StoryReader from './pages/StoryReader';
+import Onboarding from "./pages/Onboarding";
 import "./App.css";
 
 function App() {
@@ -45,6 +46,12 @@ function App() {
         <QuizResults />
         </ProtectedRoute>
       } />
+      <Route path="/onboarding"
+      element={
+        <ProtectedRoute>
+          <Onboarding />
+        </ProtectedRoute>
+      }></Route>
       </Routes>
     </>
   );
