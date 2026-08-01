@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios";
+import StarField from "../components/StarField";
+import FloatingBooks from "../components/FloatingBooks.jsx";
+import ShootingStar from "../components/ShootingStar.jsx";
 
 function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
@@ -19,50 +23,160 @@ function Login() {
       });
       localStorage.setItem("access", response.data.access);
       localStorage.setItem("refresh", response.data.refresh);
-      
-      const meResponse = await api.get("/auth/me");
-      if(!meResponse.data.age){
+
+      const meResponse = await api.get("/auth/me/");
+      if (!meResponse.data.age) {
         navigate("/onboarding");
-      }
-      else{
-        navigate("/dashboard")
+      } else {
+        navigate("/dashboard");
       }
     } catch (err) {
-      setError("Invalid username or password");
+      setError("That username or spell didn't match. Try again!");
     }
   };
+
   return (
-      <>
-    <div className="min-h-screen flex items-center justify-center bg-slate-100">
-      <form
-        onSubmit={handlesubmit}
-        className="bg-white p-8 rounded-lg shadow-md w-80"
-        >
-        <h1 className="text-2xl font-bold mb-6">Login</h1>
-        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+    <div className="min-h-screen flex items-center justify-center p-6 relative">
+      <StarField count={70} />
+      <ShootingStar style={{ top: "18%", left: "5%", opacity: 0.9 }} />
+      <ShootingStar
+        style={{
+          top: "60%",
+          right: "10%",
+          opacity: 0.6,
+          animationDelay: "1.8s",
+        }}
+      />
+      <ShootingStar
+        style={{
+          top: "38%",
+          left: "20%",
+          opacity: 0.4,
+          animationDelay: "3.2s",
+        }}
+      />
+
+      <FloatingBooks
+        style={{ top: "8%", left: "4%", opacity: 0.55 }}
+        delay={0}
+        scale={1.1}
+      />
+      <FloatingBooks
+        style={{ top: "15%", right: "5%", opacity: 0.45 }}
+        delay={1.4}
+        scale={0.85}
+      />
+      <FloatingBooks
+        style={{ bottom: "14%", left: "5%", opacity: 0.4 }}
+        delay={2.5}
+        scale={0.75}
+      />
+      <FloatingBooks
+        style={{ bottom: "20%", right: "4%", opacity: 0.5 }}
+        delay={0.8}
+        scale={1}
+      />
+      <div className="relative w-full max-w-md rounded-3xl border border-purple-500/40 bg-space-900/80 backdrop-blur-sm p-8 shadow-[0_0_60px_-15px_rgba(124,92,255,0.5)]">
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-6">
+          <div className="w-16 h-16 rounded-2xl bg-purple-600 border border-purple-400 shadow-[0_0_25px_-5px_rgba(124,92,255,0.8)] flex items-center justify-center text-3xl mb-3">
+            📖
+          </div>
+          <h1 className="font-heading text-4xl font-extrabold text-gold-400 tracking-wide">
+            StoryBook
+          </h1>
+          <p className="text-ink-200 text-xs font-bold tracking-widest mt-1">
+            ✨ AI STORIES FOR YOUNG ADVENTURERS ✨
+          </p>
+        </div>
+
+        {/* Tab switcher */}
+        <div className="flex bg-space-800 rounded-xl p-1 mb-6">
+          <button
+            type="button"
+            className="flex-1 py-2 rounded-lg bg-purple-500 text-white font-bold text-sm"
+          >
+            🔑 Sign In
+          </button>
+          <Link
+            to="/register"
+            className="flex-1 py-2 rounded-lg text-center text-ink-200 font-bold text-sm hover:text-white transition"
+          >
+            🚀 Join Now
+          </Link>
+        </div>
+
+        {error && (
+          <p className="text-coral-400 text-sm mb-4 text-center bg-red-500/10 border border-red-500/30 rounded-lg py-2">
+            {error}
+          </p>
+        )}
+
+        <form onSubmit={handlesubmit}>
+          <label className="block text-ink-200 text-xs font-bold tracking-widest mb-2">
+            EMAIL ADDRESS 📧
+          </label>
+          <input
+            type="text"
+            placeholder="Your magical address..."
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="w-full bg-space-800 border border-purple-500/30 rounded-xl px-4 py-3 mb-4 text-white placeholder-ink-200/50 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30"
           />
-        <input
-          type="password"
-          placeholder="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          />
+
+          <label className="block text-ink-200 text-xs font-bold tracking-widest mb-2">
+            SECRET PASSWORD 🔒
+          </label>
+          <div className="relative mb-2">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Your secret spell..."
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-space-800 border border-purple-500/30 rounded-xl px-4 py-3 pr-12 text-white placeholder-ink-200/50 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-lg"
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            className="gradient-btn animate-pulse-glow w-full mt-4 text-space-950 font-heading font-extrabold text-lg py-3 rounded-xl hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-300"
+          >
+            🌟 Enter the Story World
+          </button>
+        </form>
+        <div className="flex items-center gap-3 my-6">
+          <div className="flex-1 h-px bg-purple-500/30" />
+          <span className="text-ink-200 text-xs font-bold tracking-widest">
+            OR
+          </span>
+          <div className="flex-1 h-px bg-purple-500/30" />
+        </div>
 
         <button
-          type="submit"
-          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
-          >
-          Login
+          type="button"
+          disabled
+          title="Coming soon!"
+          className="w-full bg-space-800 border border-purple-500/30 rounded-xl py-3 flex items-center justify-center gap-2 text-ink-200 font-bold opacity-50 cursor-not-allowed"
+        >
+          <span className="text-lg">🔵</span> Continue with Google
         </button>
-      </form>
-    </div>
-  </>
-);
 
+        <p className="text-center text-ink-200 text-sm mt-6">
+          New to StoryBook?{" "}
+          <Link to="/register" className="text-gold-400 font-bold underline">
+            Create your account!
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
 }
+
 export default Login;
