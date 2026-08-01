@@ -19,7 +19,14 @@ function Login() {
       });
       localStorage.setItem("access", response.data.access);
       localStorage.setItem("refresh", response.data.refresh);
-      navigate("/dashboard");
+      
+      const meResponse = await api.get("/auth/me");
+      if(!meResponse.data.age){
+        navigate("/onboarding");
+      }
+      else{
+        navigate("/dashboard")
+      }
     } catch (err) {
       setError("Invalid username or password");
     }

@@ -1,15 +1,23 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 
 function Dashboard() {
+  const navigate = useNavigate();
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState("easy");
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState("");
   const [error, setError] = useState("");
 
-  const fetchStorires = async () => {
+  const handleLogout = () => {
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
+    navigate("/login");
+  };
+
+  const fetchStories = async () => {
     try {
       const response = await api.get("/stories/");
       setStories(response.data);
@@ -17,8 +25,9 @@ function Dashboard() {
       setError("Could not load stories!!");
     }
   };
+
   useEffect(() => {
-    fetchStorires();
+    fetchStories();
   }, []);
 
   const handleGenerate = async (e) => {
@@ -45,6 +54,12 @@ function Dashboard() {
     <>
       <div className="min-h-screen bg-slate-100 p-8">
         <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
+        <button
+          onClick={handleLogout}
+          className="text-sm text-red-600 hover:underline"
+        >
+          Logout
+        </button>
         <form
           action=""
           onSubmit={handleGenerate}
