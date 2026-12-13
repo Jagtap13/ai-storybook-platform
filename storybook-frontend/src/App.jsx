@@ -1,8 +1,7 @@
-import { useState } from "react";
-import { Route, Routes } from "react-router-dom";
-import Login from "./pages/login";
-import Dashboard from "./pages/dashboard";
-import Register from "./pages/register";
+import { Navigate, Route, Routes } from "react-router-dom";
+import Login from "./pages/Login.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import Register from "./pages/Register.jsx";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Quiz from './pages/Quiz';
 import QuizResults from './pages/QuizResults';
@@ -11,11 +10,10 @@ import Onboarding from "./pages/Onboarding";
 import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
     <>
       <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route

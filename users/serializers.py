@@ -11,7 +11,7 @@ class StudentProfileUpdateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Age must be between 3 and 18.")
         return value
 
-    def validate_favorite_topics(self, value):
+    def validate_favourite_topics(self, value):
         if not value or len(value) == 0:
             raise serializers.ValidationError("Select at least one topic.")
         return value

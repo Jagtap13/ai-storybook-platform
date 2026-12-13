@@ -114,7 +114,7 @@ function Login() {
 
         <form onSubmit={handlesubmit}>
           <label className="block text-ink-200 text-xs font-bold tracking-widest mb-2">
-            EMAIL ADDRESS 📧
+            USERNAME
           </label>
           <input
             type="text"
