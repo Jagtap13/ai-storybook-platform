@@ -12,10 +12,24 @@ class StoryRolePermissionTests(APITestCase):
         self.student_profile = StudentProfile.objects.create(user=self.student, role="student")
         self.parent = User.objects.create_user(username="parent", password="testpass123")
         StudentProfile.objects.create(user=self.parent, role="parent")
+        self.other_student = User.objects.create_user(
+            username="other-student",
+            password="testpass123",
+        )
+        self.other_student_profile = StudentProfile.objects.create(
+            user=self.other_student,
+            role="student",
+        )
         self.story = Story.objects.create(
             student=self.student_profile,
             title="Test Story",
             topic="space",
+            difficulty="easy",
+        )
+        self.other_story = Story.objects.create(
+            student=self.other_student_profile,
+            title="Other Student Story",
+            topic="ocean",
             difficulty="easy",
         )
 
@@ -31,9 +45,15 @@ class StoryRolePermissionTests(APITestCase):
 
         story_list = self.client.get("/api/stories/")
         self.assertEqual(story_list.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            {story["id"] for story in story_list.data},
+            {self.story.id, generated.data["id"]},
+        )
 
-        detail = self.client.get(f"/api/stories/{self.story.id}/")
-        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        own_detail = self.client.get(f"/api/stories/{self.story.id}/")
+        other_detail = self.client.get(f"/api/stories/{self.other_story.id}/")
+        self.assertEqual(own_detail.status_code, status.HTTP_200_OK)
+        self.assertEqual(other_detail.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_parent_cannot_generate_list_or_retrieve_stories(self):
         self.client.force_authenticate(user=self.parent)

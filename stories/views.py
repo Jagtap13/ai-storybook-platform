@@ -42,5 +42,7 @@ class StoryListView(generics.ListAPIView):
 class StoryDetailView(generics.RetrieveAPIView):
     serializer_class = StorySerializer
     permission_classes = [IsStudent]
-    queryset = Story.objects.all()
+
+    def get_queryset(self):
+        return Story.objects.filter(student=self.request.user.studentprofile)
 

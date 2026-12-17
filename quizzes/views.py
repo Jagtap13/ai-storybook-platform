@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -50,13 +50,19 @@ class QuizGenerateView(APIView):
 class QuizDetailView(generics.RetrieveAPIView):
     serializer_class = QuizSerializer
     permission_classes = [IsStudent]
-    queryset = Quiz.objects.all()
+
+    def get_queryset(self):
+        return Quiz.objects.filter(story__student=self.request.user.studentprofile)
     
 class QuizSubmitView(APIView):
     permission_classes = [IsStudent]
 
     def post(self,request,quiz_id):
-        quiz = Quiz.objects.get(id=quiz_id)
+        quiz = get_object_or_404(
+            Quiz,
+            id=quiz_id,
+            story__student=request.user.studentprofile,
+        )
         submit_serializer = QuizSubmitSerializer(data=request.data)
         submit_serializer.is_valid(raise_exception=True)
         time_taken_sec = submit_serializer.validated_data['time_taken_sec']
