@@ -2,14 +2,14 @@ from django.shortcuts import render
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
 from stories.models import Story
 from .models import Quiz,QuizAttempt,QuizQuestion
 from .serializers import QuizAttemptSerializer,QuizSerializer,QuizSubmitSerializer
+from users.permissions import IsStudent
 
 # Create your views here.
 class QuizGenerateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStudent]
 
     def post(self, request, story_id):
         story = Story.objects.get(id=story_id,student=request.user.studentprofile)
@@ -49,11 +49,11 @@ class QuizGenerateView(APIView):
     
 class QuizDetailView(generics.RetrieveAPIView):
     serializer_class = QuizSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStudent]
     queryset = Quiz.objects.all()
     
 class QuizSubmitView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStudent]
 
     def post(self,request,quiz_id):
         quiz = Quiz.objects.get(id=quiz_id)

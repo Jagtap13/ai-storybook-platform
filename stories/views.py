@@ -2,14 +2,14 @@ from django.shortcuts import render
 from rest_framework import generics,status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
 from .models import Story , StoryPage
 from .serializers import StorySerializer
+from users.permissions import IsStudent
 
 # Create your views here.
 
 class StoryGenerateView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStudent]
 
     def post(self,request):
         topic = request.data.get('topic','adventure')
@@ -34,13 +34,13 @@ class StoryGenerateView(APIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED) 
 class StoryListView(generics.ListAPIView):
     serializer_class = StorySerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStudent]
 
     def get_queryset(self):
         return Story.objects.filter(student=self.request.user.studentprofile)
     
 class StoryDetailView(generics.RetrieveAPIView):
     serializer_class = StorySerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStudent]
     queryset = Story.objects.all()
 
