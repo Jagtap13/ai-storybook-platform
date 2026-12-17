@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios.js";
+import SpaceBackground from "../components/SpaceBackground";
 
 const TOPICS = ["animals", "space", "friendship", "adventure", "magic", "ocean"];
 
@@ -59,25 +60,26 @@ function Onboarding(){
     };
 
     return (
-        <div className="min-h-screen bg-slate-100 flex items-center justify-center p-8">
-            <div className="bg-white rounded-lg shadow-md p-8 max-w-md w-full">
-                <h1 className="text-2xl font-bold mb-6">
+        <SpaceBackground>
+        <div className="min-h-screen flex items-center justify-center p-8">
+            <div className="bg-space-900/80 backdrop-blur-sm border border-purple-500/40 rounded-3xl p-8 max-w-md w-full">
+                <h1 className="text-2xl font-bold font-display text-gold-400 mb-6">
                     Let's get to know you!
                 </h1>
-                {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+                {error && <p className="text-coral-400 text-sm mb-4">{error}</p>}
                 {step == 1 && (
                     <div>
-                        <label className="block font-semibold mb-2">
+                        <label className="block text-ink-200 font-semibold mb-2">
                             How old are you?
                         </label>
                         <input type="number" 
                         value={age}
                         onChange={(e) => setAge(e.target.value)} 
-                        className="w-full border rounded px-3 py-2 mb-6"
+                        className="w-full bg-space-800 border border-purple-500/30 rounded-xl px-3 py-2 mb-6 text-white placeholder-ink-200/50 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30"
                         placeholder="Enter your age" />
                     <button
                     onClick={handleNext}
-                    className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
+                    className="w-full gradient-btn text-space-950 font-display font-extrabold py-2 rounded-xl"
                     >
                         Next
                         </button>
@@ -86,10 +88,10 @@ function Onboarding(){
                 )}
                 {step == 2 && (
                     <div>
-                        <label className="block font-semibold mb-2">What's your reading level?</label>
+                        <label className="block text-ink-200 font-semibold mb-2">What's your reading level?</label>
                         <div className="flex flex-col gap-2 mb-6">
                             {["beginner", "intermediate", "advanced"].map((level) => (
-                                <label key={level} className="flex item-center gap-2"
+                                <label key={level} className="flex items-center gap-2 text-ink-200"
                                 >
                                 <input type="radio"
                                  name="learningLevel" 
@@ -103,13 +105,13 @@ function Onboarding(){
                         <div className="flex gap-2">
               <button
                 onClick={handleBack}
-                className="w-full bg-slate-200 py-2 rounded hover:bg-slate-300"
+                className="w-full bg-space-800 border border-purple-500/30 text-ink-200 py-2 rounded-xl hover:text-white"
               >
                 Back
               </button>
               <button
                 onClick={handleNext}
-                className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
+                className="w-full gradient-btn text-space-950 font-display font-extrabold py-2 rounded-xl"
               >
                 Next
               </button>
@@ -118,7 +120,7 @@ function Onboarding(){
                 )}
             {step === 3 && (
                 <div>
-                    <label className="block font-semibold mb-2">
+                    <label className="block text-ink-200 font-semibold mb-2">
                         Pick your favourite topics
                     </label>
                     <div className="grid gird-cols-2 gap-2 mb-6">
@@ -129,8 +131,8 @@ function Onboarding(){
                             onClick={() => toggleTopic(topic)}
                             className={`px-3 py-2 rounded border capitalize ${
                     selectedTopics.includes(topic)
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-white text-gray-700 border-gray-300"}`}
+                      ? "border-purple-400 bg-purple-500/20 text-white"
+                      : "bg-space-800 border-purple-500/30 text-ink-200"}`}
                             >
                                 {topic}
 
@@ -140,14 +142,14 @@ function Onboarding(){
                         <div className="flex gap-2">
               <button
                 onClick={handleBack}
-                className="w-full bg-slate-200 py-2 rounded hover:bg-slate-300"
+                className="w-full bg-space-800 border border-purple-500/30 text-ink-200 py-2 rounded-xl hover:text-white"
               >
                 Back
               </button>
               <button
                 onClick={handleFinish}
                 disabled={submitting}
-                className="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700 disabled:opacity-50"
+                className="w-full gradient-btn text-space-950 font-display font-extrabold py-2 rounded-xl disabled:opacity-50"
               >
                 {submitting ? "Saving..." : "Finish"}
               </button>
@@ -156,6 +158,7 @@ function Onboarding(){
             )}
             </div>
         </div>
+        </SpaceBackground>
     )
 }
 

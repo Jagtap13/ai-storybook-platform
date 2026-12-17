@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../api/axios";
+import SpaceBackground from "../components/SpaceBackground";
 
 function StoryReader() {
   const { id } = useParams();
@@ -20,44 +21,44 @@ function StoryReader() {
     fetchStory();
   }, [id]);
   if (error) {
-    return <p className="p-8 text-red-500">{error}</p>;
+    return <SpaceBackground><p className="p-8 text-coral-400">{error}</p></SpaceBackground>;
 
   }
   if (!story) {
-  return <p className="p-8">Loading...</p>;
+  return <SpaceBackground><p className="p-8 text-ink-200">Loading...</p></SpaceBackground>;
 }
   const page = story.pages[currentPage];
   const isFirstPage = currentPage == 0;
   const isLastPage = currentPage === story.pages.length - 1;
   return (
-    <>
-      <div className="min-h-screen bg-slate-100 p-8 flex flex-col items-center">
-        <Link to="/dashboard" className="self-start text-blue-600 mb-4">
+    <SpaceBackground>
+      <div className="min-h-screen p-8 flex flex-col items-center">
+        <Link to="/dashboard" className="self-start text-ink-200 hover:text-white mb-4">
           ← Back to Dashboard
         </Link>
 
-        <div className="bg-white rounded-lg shadow-md p-8 max-w-xl w-full">
-          <h1 className="text-2xl font-bold mb-6">{story.title}</h1>
+        <div className="bg-space-900/90 backdrop-blur-sm border border-purple-500/40 rounded-3xl p-8 max-w-xl w-full">
+          <h1 className="text-2xl font-bold font-display text-gold-400 mb-6">{story.title}</h1>
 
-          <p className="text-lg leading-relaxed mb-8">{page.text}</p>
+          <p className="text-white text-lg leading-relaxed mb-8">{page.text}</p>
 
           <div className="flex justify-between items-center">
             <button
               onClick={() => setCurrentPage((p) => p - 1)}
               disabled={isFirstPage}
-              className="px-4 py-2 bg-slate-200 rounded disabled:opacity-40"
+              className="px-4 py-2 bg-space-800 border border-purple-500/30 text-ink-200 rounded-xl hover:text-white disabled:opacity-40"
             >
               Previous
             </button>
 
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-ink-200">
               Page {currentPage + 1} of {story.pages.length}
             </span>
 
             <button
               onClick={() => setCurrentPage((p) => p + 1)}
               disabled={isLastPage}
-              className="px-4 py-2 bg-blue-600 text-white rounded disabled:opacity-40"
+              className="px-4 py-2 gradient-btn text-space-950 font-display font-extrabold rounded-xl disabled:opacity-40"
             >
               Next
             </button>
@@ -65,13 +66,13 @@ function StoryReader() {
           {isLastPage && (
             <Link 
             to = {`/quiz/${story.id}`}
-            className="block text-center mt-6 bg-green-600 text-white py-2 rounded hover:bg-green-700">
+            className="block text-center mt-6 gradient-btn text-space-950 font-display font-extrabold py-2 rounded-xl">
               Take the Quiz →
             </Link>
           )}
         </div>
       </div>
-    </>
+    </SpaceBackground>
   );
 }
 
