@@ -28,7 +28,24 @@ function Register() {
       });
       navigate("/login");
     } catch (err) {
-      setError("That name might be taken — try another adventurer name!");
+      if (!err.response) {
+        setError("Could not reach the server. Please try again.");
+      } else {
+        const responseData = err.response.data;
+        const fieldMessage = responseData && typeof responseData === "object"
+          ? Object.entries(responseData)
+              .filter(([field]) => field !== "detail")
+              .flatMap(([, messages]) => Array.isArray(messages) ? messages : [messages])
+              .find((message) => typeof message === "string")
+          : null;
+        const detailMessage = Array.isArray(responseData?.detail)
+          ? responseData.detail[0]
+          : responseData?.detail;
+
+        setError(
+          fieldMessage || detailMessage || "That name might be taken — try another adventurer name!",
+        );
+      }
     }
   };
 
