@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from stories.models import Story
 from .models import Quiz,QuizAttempt,QuizQuestion
-from .serializers import QuizAttemptSerializer,QuizSerializer
+from .serializers import QuizAttemptSerializer,QuizSerializer,QuizSubmitSerializer
 
 # Create your views here.
 class QuizGenerateView(APIView):
@@ -57,6 +57,9 @@ class QuizSubmitView(APIView):
 
     def post(self,request,quiz_id):
         quiz = Quiz.objects.get(id=quiz_id)
+        submit_serializer = QuizSubmitSerializer(data=request.data)
+        submit_serializer.is_valid(raise_exception=True)
+        time_taken_sec = submit_serializer.validated_data['time_taken_sec']
         answers = request.data.get('answers',{})
 
         questions = quiz.questions.all()
@@ -83,12 +86,13 @@ class QuizSubmitView(APIView):
             quiz=quiz,
             student=request.user.studentprofile,
             score=score,
+            time_taken_sec=time_taken_sec,
         )
         return Response({
             'attempt_id':attempt.id,
             'score':score,
+            'time_taken_sec':attempt.time_taken_sec,
             'correct_count':correct_count,
             'total_question':total,
             'result':result,
         }, status=status.HTTP_200_OK)
-            

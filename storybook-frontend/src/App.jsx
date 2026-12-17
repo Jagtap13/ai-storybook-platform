@@ -7,6 +7,7 @@ import Quiz from './pages/Quiz';
 import QuizResults from './pages/QuizResults';
 import StoryReader from './pages/StoryReader';
 import Onboarding from "./pages/Onboarding";
+import ParentHome from "./pages/ParentHome";
 import "./App.css";
 
 function App() {
@@ -19,7 +20,7 @@ function App() {
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["student"]}>
               <Dashboard />
             </ProtectedRoute>
           }
@@ -27,29 +28,37 @@ function App() {
         <Route
           path="/story/:id"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowedRoles={["student"]}>
               <StoryReader />
             </ProtectedRoute>
           }
         />
       <Route path="/quiz/:id" 
       element={
-      <ProtectedRoute>
+      <ProtectedRoute allowedRoles={["student"]}>
         <Quiz />
         </ProtectedRoute>
       } />
       <Route path="/quiz-results/:id" 
       element={
-      <ProtectedRoute>
+      <ProtectedRoute allowedRoles={["student"]}>
         <QuizResults />
         </ProtectedRoute>
       } />
       <Route path="/onboarding"
       element={
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={["student"]}>
           <Onboarding />
         </ProtectedRoute>
       }></Route>
+      <Route
+        path="/parent"
+        element={
+          <ProtectedRoute allowedRoles={["parent"]}>
+            <ParentHome />
+          </ProtectedRoute>
+        }
+      />
       </Routes>
     </>
   );

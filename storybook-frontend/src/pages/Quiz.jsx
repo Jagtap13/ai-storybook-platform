@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {useParams, useNavigate, Link} from "react-router-dom"
 import api from "../api/axios"
+import SpaceBackground from "../components/SpaceBackground";
 
 function Quiz() {
     const { id } = useParams(); //this is the story id
@@ -10,6 +11,7 @@ function Quiz() {
     const [answers, setAnswers] = useState({});
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const startTimeRef = useRef(null);
 
     useEffect(() =>{
         const loadQuiz = async() => {
@@ -17,6 +19,7 @@ function Quiz() {
                 //Try generating a quiz for this story
                 const response = await api.post(`/quizzes/generate/${id}/`);
                 setQuiz(response.data);
+                startTimeRef.current = Date.now();
             }
             catch(err){
                 setError("Could not load and the generate quiz for this story");
@@ -32,10 +35,15 @@ function Quiz() {
         e.preventDefault();
         setSubmitting(true);
         setError("");
+        const elapsedSeconds = startTimeRef.current === null
+            ? 0
+            : Math.round((Date.now() - startTimeRef.current) / 1000);
+        const timeTaken = Math.min(10800, Math.max(0, elapsedSeconds));
 
         try {
             const response = await api.post(`/quizzes/${quiz.id}/submit/`,{
                 answers,
+                time_taken_sec: timeTaken,
             });
             navigate(`/quiz-results/${quiz.id}`,{ state: response.data });
         } catch (error) {
@@ -45,28 +53,29 @@ function Quiz() {
         }
     };
     if (error) {
-        return <p className="p-8 text-red-500">{ error }</p>
+        return <SpaceBackground decorations={false} starCount={30}><p className="p-8 text-coral-400">{ error }</p></SpaceBackground>
     }
     if (!quiz){
-        return <p className="p-8">Loading quiz....</p>
+        return <SpaceBackground decorations={false} starCount={30}><p className="p-8 text-ink-200">Loading quiz....</p></SpaceBackground>
     }
     return (
-        <div className="min-h-screen bg-slate-100 p-8 flex flex-col items-center">
-            <Link to={`/story/${id}`} className="self-start text-blue-600 mb-4">
+        <SpaceBackground decorations={false} starCount={30}>
+        <div className="min-h-screen p-8 flex flex-col items-center">
+            <Link to={`/story/${id}`} className="self-start text-ink-200 hover:text-white mb-4">
             ← Back to Story
             </Link>
         <form action="" onSubmit={handleSubmit}
-        className="bg-white rounded-lg shadow-md p-8 max-w-xl w-full"
+        className="bg-space-900/80 backdrop-blur-sm border border-purple-500/40 rounded-3xl p-8 max-w-xl w-full"
         >
-            <h1 className="text-2xl font-bold mb-6">Quiz Time!</h1>
+            <h1 className="text-2xl font-bold font-display text-gold-400 mb-6">Quiz Time!</h1>
         {quiz.questions.map((q, index) => (
             <div className="mb-6" key={q.id}>
-                <p className="font-semibold mb-2">
+                <p className="font-semibold text-white mb-2">
                 {index + 1 }. {q.question_text}
                 </p>
 
                 {q.options.map((option) => (
-                    <label key={option} className="flex items-center gap-2 mb-1">
+                    <label key={option} className={`flex items-center gap-2 mb-2 p-3 rounded-xl border cursor-pointer ${answers[q.id] === option ? "border-purple-400 bg-purple-500/20 text-white" : "border-purple-500/30 bg-space-800 text-ink-200"}`}>
                         <input 
                         type="radio"
                         name = {`question-${q.id}`}
@@ -82,11 +91,12 @@ function Quiz() {
         <button
         type="submit"
         disabled={submitting}
-        className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 disabled:opacity-50">
+        className="w-full gradient-btn text-space-950 font-display font-extrabold py-2 rounded-xl disabled:opacity-50">
             {submitting ? "Submitting..." : "Submit Quiz"}
         </button>
         </form>
         </div>
+        </SpaceBackground>
     );
 
 }
