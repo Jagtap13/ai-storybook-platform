@@ -1,6 +1,14 @@
 from rest_framework import serializers
 from .models import Quiz,QuizQuestion,QuizAttempt
 
+class QuizSubmitSerializer(serializers.Serializer):
+    time_taken_sec = serializers.IntegerField(
+        min_value=0,
+        max_value=10800,
+        required=False,
+        default=0,
+    )
+
 class QuizQuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuizQuestion
@@ -16,4 +24,4 @@ class QuizSerializer(serializers.ModelSerializer):
 class QuizAttemptSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuizAttempt
-        fields = ['id', 'quiz', 'score', 'time_taken_sec', 'submitted_at'] 
+        fields = ['id', 'quiz', 'score', 'time_taken_sec', 'submitted_at']
