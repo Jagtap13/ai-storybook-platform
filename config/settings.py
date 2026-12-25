@@ -17,6 +17,17 @@ from datetime import timedelta
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+GEMINI_API_KEY = config("GEMINI_API_KEY", default="")
+GEMINI_MODEL = config("GEMINI_MODEL", default="gemini-3.5-flash-lite")
+GEMINI_TIMEOUT_SECONDS = config("GEMINI_TIMEOUT_SECONDS", default=30, cast=int)
+CLOUDFLARE_ACCOUNT_ID = config("CLOUDFLARE_ACCOUNT_ID", default="")
+CLOUDFLARE_API_TOKEN = config("CLOUDFLARE_API_TOKEN", default="")
+CLOUDFLARE_IMAGE_TIMEOUT_SECONDS = config(
+    "CLOUDFLARE_IMAGE_TIMEOUT_SECONDS", default=60, cast=int
+)
+IMAGE_GENERATE_DAILY_LIMIT = config("IMAGE_GENERATE_DAILY_LIMIT", default="20/day")
+STORY_GENERATE_RATE = config("STORY_GENERATE_RATE", default="10/hour")
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -52,6 +63,7 @@ INSTALLED_APPS = [
     #local apps
     "users",
     "authentication",
+    "ai",
     "stories",
     "quizzes",
 ]
@@ -142,6 +154,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 
 REST_FRAMEWORK = {

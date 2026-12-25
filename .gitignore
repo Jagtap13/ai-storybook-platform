@@ -1,4 +1,10 @@
 venv/
+**/venv/
+node_modules/
+**/node_modules/
+media/
+generated_images/
+storybook-frontend/dist/
 __pycache__/
 *.pyc
 .env
