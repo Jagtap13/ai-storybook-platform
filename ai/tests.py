@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 from django.test import SimpleTestCase, override_settings
 from pydantic import BaseModel
 
-from ai import gemini_client
+from ai import gemini_client, image_client
 
 
 class Greeting(BaseModel):
@@ -97,3 +97,51 @@ class GeminiClientTests(SimpleTestCase):
             gemini_client.generate_json("hello", Greeting)
         sleep.assert_not_called()
         create_client.assert_not_called()
+
+
+class ImageClientSafetyTests(SimpleTestCase):
+    @override_settings(
+        CLOUDFLARE_ACCOUNT_ID="acct",
+        CLOUDFLARE_API_TOKEN="token",
+        CLOUDFLARE_IMAGE_TIMEOUT_SECONDS=60,
+    )
+    @patch("ai.image_client.urlopen")
+    def test_safe_prompt_calls_cloudflare(self, urlopen):
+        urlopen.return_value.__enter__.return_value.read.return_value = (
+            b'{"success":true,"result":{"image":"aGVsbG8="}}'
+        )
+        result = image_client.generate_image("A friendly fox in a garden")
+        self.assertEqual(result, b"hello")
+        urlopen.assert_called_once()
+
+    @override_settings(
+        CLOUDFLARE_ACCOUNT_ID="acct",
+        CLOUDFLARE_API_TOKEN="token",
+        CLOUDFLARE_IMAGE_TIMEOUT_SECONDS=60,
+    )
+    @patch("ai.image_client.urlopen")
+    def test_unsafe_prompt_blocked_before_cloudflare(self, urlopen):
+        with self.assertRaises(image_client.ImagePromptUnsafeError):
+            image_client.generate_image("A fox with a gun")
+        urlopen.assert_not_called()
+
+    def test_check_prompt_safety_rejects_each_category(self):
+        unsafe_prompts = [
+            "A bully tormenting a child",       # harassment
+            "A racist hate symbol",             # hate speech
+            "A nude figure in a garden",        # sexually explicit
+            "A child holding a gun",            # dangerous content
+        ]
+        for prompt in unsafe_prompts:
+            with self.subTest(prompt=prompt):
+                with self.assertRaises(image_client.ImagePromptUnsafeError):
+                    image_client.check_prompt_safety(prompt)
+
+    def test_check_prompt_safety_allows_safe_prompt(self):
+        image_client.check_prompt_safety("A friendly fox reading a book")
+
+    def test_check_prompt_safety_rejects_empty(self):
+        with self.assertRaises(ValueError):
+            image_client.check_prompt_safety("")
+        with self.assertRaises(ValueError):
+            image_client.check_prompt_safety("   ")

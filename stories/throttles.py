@@ -21,3 +21,17 @@ class ImageGenerateThrottle(SimpleRateThrottle):
         if not request.user or not request.user.is_authenticated:
             return None
         return self.cache_format % {"scope": self.scope, "ident": request.user.pk}
+
+
+class QuizGenerateThrottle(ScopedRateThrottle):
+    """Per-student hourly rate for generating new quizzes."""
+
+    def get_rate(self):
+        return settings.QUIZ_GENERATE_RATE
+
+
+class QuizSubmitThrottle(ScopedRateThrottle):
+    """Per-student hourly rate for submitting quiz attempts."""
+
+    def get_rate(self):
+        return settings.QUIZ_SUBMIT_RATE

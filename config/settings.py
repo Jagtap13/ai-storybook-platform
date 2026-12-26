@@ -27,6 +27,8 @@ CLOUDFLARE_IMAGE_TIMEOUT_SECONDS = config(
 )
 IMAGE_GENERATE_DAILY_LIMIT = config("IMAGE_GENERATE_DAILY_LIMIT", default="20/day")
 STORY_GENERATE_RATE = config("STORY_GENERATE_RATE", default="10/hour")
+QUIZ_GENERATE_RATE = config("QUIZ_GENERATE_RATE", default="10/hour")
+QUIZ_SUBMIT_RATE = config("QUIZ_SUBMIT_RATE", default="30/hour")
 
 
 # Quick-start development settings - unsuitable for production
