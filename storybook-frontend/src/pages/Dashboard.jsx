@@ -94,6 +94,11 @@ export default function Dashboard() {
   const [deletingStoryId, setDeletingStoryId] = useState(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteCode, setInviteCode] = useState(null);
+  const [linkedAdults, setLinkedAdults] = useState([]);
+  const [inviteError, setInviteError] = useState("");
+  const [inviteLoading, setInviteLoading] = useState(false);
 
   const fetchStories = async () => {
     try {
@@ -104,6 +109,38 @@ export default function Dashboard() {
     }
   };
   useEffect(() => { fetchStories(); }, []);
+
+  const fetchLinkedAdults = async () => {
+    try {
+      const response = await api.get("/supervision/linked-adults/");
+      setLinkedAdults(response.data);
+    } catch {
+      // ignore; non-student or not linked
+    }
+  };
+
+  const generateInviteCode = async () => {
+    setInviteLoading(true);
+    setInviteError("");
+    try {
+      const response = await api.post("/supervision/invite-codes/");
+      setInviteCode(response.data);
+      fetchLinkedAdults();
+    } catch (err) {
+      setInviteError(err.response?.data?.detail || "Could not generate invite code.");
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
+  const unlinkAdult = async (adultId) => {
+    try {
+      await api.delete(`/supervision/linked-adults/${adultId}/`);
+      setLinkedAdults((items) => items.filter((a) => a.id !== adultId));
+    } catch {
+      setInviteError("Could not unlink.");
+    }
+  };
 
   useEffect(() => {
     if (!mobileSidebarOpen) return undefined;
@@ -177,6 +214,13 @@ export default function Dashboard() {
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5"><path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
           <span className="font-display text-lg font-bold text-gold-400">{sidebarCollapsed ? "Storybook" : ""}</span>
+          <button
+            type="button"
+            onClick={() => { setInviteOpen(true); fetchLinkedAdults(); }}
+            className="ml-auto rounded-xl border border-purple-500/40 bg-space-900/80 px-3 py-1.5 text-sm text-ink-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
+          >
+            Invite parent/teacher
+          </button>
         </header>
 
         <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col px-4 sm:px-8">
@@ -208,5 +252,45 @@ export default function Dashboard() {
         </div>
       </main>
     </div>
+
+    {inviteOpen && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setInviteOpen(false)}>
+        <div className="w-full max-w-md rounded-3xl border border-purple-500/40 bg-space-900/95 p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-display text-xl font-bold text-gold-400">Invite a parent/teacher</h2>
+            <button type="button" onClick={() => setInviteOpen(false)} className="text-ink-200 hover:text-white">✕</button>
+          </div>
+          {inviteError && <p className="mb-3 text-sm text-coral-300">{inviteError}</p>}
+          <button
+            type="button"
+            onClick={generateInviteCode}
+            disabled={inviteLoading}
+            className="gradient-btn mb-4 w-full rounded-xl px-4 py-2 font-display font-extrabold text-space-950 disabled:opacity-50"
+          >
+            {inviteLoading ? "Generating…" : "Generate invite code"}
+          </button>
+          {inviteCode && (
+            <div className="mb-4 rounded-xl border border-purple-500/30 bg-space-800/60 p-4 text-center">
+              <p className="text-2xl font-bold tracking-widest text-gold-400">{inviteCode.code}</p>
+              <p className="mt-1 text-xs text-ink-200/70">Expires: {new Date(inviteCode.expires_at).toLocaleString()}</p>
+              <p className="mt-1 text-xs text-ink-200/70">Share this code. It works once.</p>
+            </div>
+          )}
+          <h3 className="mb-2 font-display text-sm font-bold text-gold-300">Linked adults</h3>
+          {linkedAdults.length === 0 ? (
+            <p className="text-sm text-ink-200/70">No one linked yet.</p>
+          ) : (
+            <ul className="space-y-2">
+              {linkedAdults.map((adult) => (
+                <li key={adult.id} className="flex items-center justify-between rounded-xl border border-purple-500/30 bg-space-800/60 px-3 py-2 text-sm text-ink-200">
+                  <span>{adult.username}</span>
+                  <button type="button" onClick={() => unlinkAdult(adult.id)} className="text-coral-300 hover:text-coral-200">Unlink</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    )}
   </SpaceBackground>;
 }
