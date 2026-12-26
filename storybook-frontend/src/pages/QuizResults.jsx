@@ -52,6 +52,7 @@ function QuizResults() {
                                     Correct answer: {r.correct_answer}
                                 </p>
                             )}
+                            {r.explanation && <p className="mt-2 text-sm text-ink-200">{r.explanation}</p>}
                  </div>
                 ))}
             </div>
