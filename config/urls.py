@@ -26,6 +26,7 @@ urlpatterns = [
     path('api/auth/', include('users.urls')),
     path('api/stories/', include('stories.urls')),
     path('api/quizzes/', include('quizzes.urls')),
+    path('api/supervision/', include('supervision.urls')),
 ]
 
 if settings.DEBUG:

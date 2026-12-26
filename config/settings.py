@@ -29,6 +29,8 @@ IMAGE_GENERATE_DAILY_LIMIT = config("IMAGE_GENERATE_DAILY_LIMIT", default="20/da
 STORY_GENERATE_RATE = config("STORY_GENERATE_RATE", default="10/hour")
 QUIZ_GENERATE_RATE = config("QUIZ_GENERATE_RATE", default="10/hour")
 QUIZ_SUBMIT_RATE = config("QUIZ_SUBMIT_RATE", default="30/hour")
+INVITE_CODE_ENTRY_RATE = config("INVITE_CODE_ENTRY_RATE", default="10/hour")
+INVITE_CODE_GENERATE_RATE = config("INVITE_CODE_GENERATE_RATE", default="5/day")
 
 
 # Quick-start development settings - unsuitable for production
@@ -68,6 +70,7 @@ INSTALLED_APPS = [
     "ai",
     "stories",
     "quizzes",
+    "supervision",
 ]
 
 MIDDLEWARE = [
