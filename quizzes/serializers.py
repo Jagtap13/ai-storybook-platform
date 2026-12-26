@@ -2,6 +2,11 @@ from rest_framework import serializers
 from .models import Quiz,QuizQuestion,QuizAttempt
 
 class QuizSubmitSerializer(serializers.Serializer):
+    answers = serializers.DictField(
+        child=serializers.CharField(allow_blank=True, max_length=255),
+        required=False,
+        default=dict,
+    )
     time_taken_sec = serializers.IntegerField(
         min_value=0,
         max_value=10800,
@@ -12,6 +17,7 @@ class QuizSubmitSerializer(serializers.Serializer):
 class QuizQuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuizQuestion
+        # Keep answer and explanation fields private until the server grades a submission.
         fields = ['id','question_type','question_text','options']
 
 class QuizSerializer(serializers.ModelSerializer):

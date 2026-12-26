@@ -10,23 +10,30 @@ function Quiz() {
     const [quiz, setQuiz] = useState(null);
     const [answers, setAnswers] = useState({});
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [retryCount, setRetryCount] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const startTimeRef = useRef(null);
 
     useEffect(() =>{
+        let active = true;
         const loadQuiz = async() => {
+            setLoading(true);
+            setError("");
             try{
-                //Try generating a quiz for this story
                 const response = await api.post(`/quizzes/generate/${id}/`);
-                setQuiz(response.data);
+                if (active) setQuiz(response.data);
                 startTimeRef.current = Date.now();
             }
             catch(err){
-                setError("Could not load and the generate quiz for this story");
+                if (active) setError(err.response?.data?.detail || "Could not create a quiz for this story. Please try again.");
+            } finally {
+                if (active) setLoading(false);
             }
         };
         loadQuiz();
-    }, [id]);
+        return () => { active = false; };
+    }, [id, retryCount]);
     const handleAnswerChange = (questionId, value) => {
         setAnswers((prev) => ({ ...prev, [questionId]:value }));
 
@@ -53,10 +60,10 @@ function Quiz() {
         }
     };
     if (error) {
-        return <SpaceBackground decorations={false} starCount={30}><p className="p-8 text-coral-400">{ error }</p></SpaceBackground>
+        return <SpaceBackground decorations={false} starCount={30}><main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8"><p role="alert" className="max-w-lg text-center text-coral-400">{error}</p><button type="button" onClick={() => setRetryCount((count) => count + 1)} className="rounded-xl border border-purple-500/40 bg-space-900/80 px-5 py-2 text-ink-200 hover:border-purple-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300">Retry quiz</button><Link to={`/story/${id}`} className="text-sm text-ink-200 hover:text-white">Back to story</Link></main></SpaceBackground>
     }
     if (!quiz){
-        return <SpaceBackground decorations={false} starCount={30}><p className="p-8 text-ink-200">Loading quiz....</p></SpaceBackground>
+        return <SpaceBackground decorations={false} starCount={30}><p className="p-8 text-ink-200">{loading ? "Creating your quiz…" : "Loading quiz…"}</p></SpaceBackground>
     }
     return (
         <SpaceBackground decorations={false} starCount={30}>

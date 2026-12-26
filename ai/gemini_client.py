@@ -91,6 +91,7 @@ def generate_json(
     schema: type[BaseModel],
     *,
     system_instruction: str | None = None,
+    max_attempts: int = MAX_ATTEMPTS,
 ) -> BaseModel:
     """Request schema-shaped JSON and validate it again before application code sees it."""
     if not settings.GEMINI_API_KEY:
@@ -99,7 +100,7 @@ def generate_json(
     model = settings.GEMINI_MODEL
     client = _create_client()
     try:
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        for attempt in range(1, max(1, max_attempts) + 1):
             started = time.monotonic()
             try:
                 response = client.models.generate_content(
@@ -145,7 +146,7 @@ def generate_json(
                     attempt,
                     type(error).__name__,
                 )
-                if isinstance(error, GeminiBlockedResponseError) or attempt == MAX_ATTEMPTS:
+                if isinstance(error, GeminiBlockedResponseError) or attempt == max(1, max_attempts):
                     raise
                 time.sleep(0.2 * (2 ** (attempt - 1)))
             except Exception as error:
@@ -161,9 +162,9 @@ def generate_json(
                     raise GeminiUnavailableError(
                         "Gemini request failed because of a non-transient service error."
                     ) from None
-                if attempt == MAX_ATTEMPTS:
+                if attempt == max(1, max_attempts):
                     raise GeminiUnavailableError(
-                        "Gemini remained unavailable after 3 attempts."
+                        f"Gemini remained unavailable after {max(1, max_attempts)} attempts."
                     ) from None
                 time.sleep(0.2 * (2 ** (attempt - 1)))
     finally:

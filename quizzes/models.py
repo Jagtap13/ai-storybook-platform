@@ -4,8 +4,17 @@ from users.models import StudentProfile
 
 # Create your models here.
 class Quiz(models.Model):
-    story = models.OneToOneField(Story, on_delete=models.CASCADE,related_name="quiz")
+    story = models.ForeignKey(Story, on_delete=models.CASCADE, related_name="quizzes")
+    content_hash = models.CharField(max_length=64, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["story", "content_hash"],
+                name="unique_quiz_per_story_content",
+            )
+        ]
 
     def __str__(self):
         return f"Quiz for {self.story.title}"
@@ -22,6 +31,7 @@ class QuizQuestion(models.Model):
     question_text = models.TextField()
     options = models.JSONField(default=list, blank=True)
     correct_answer = models.CharField(max_length=255)
+    explanation = models.TextField(blank=True, default="")
 
     def __str__(self):
         return self.question_text[:50]
