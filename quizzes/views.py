@@ -17,6 +17,7 @@ from ai.gemini_client import (
     generate_json,
 )
 from stories.models import Story
+from stories.throttles import QuizGenerateThrottle, QuizSubmitThrottle
 from users.permissions import IsStudent
 from .models import Quiz, QuizAttempt, QuizQuestion
 from .schemas import GeneratedQuiz
@@ -62,9 +63,22 @@ def build_quiz_prompt(story):
 
 class QuizGenerateView(APIView):
     permission_classes = [IsStudent]
+    throttle_scope = "quiz_generate"
 
     def post(self, request, story_id):
         student = request.user.studentprofile
+
+        throttle = QuizGenerateThrottle()
+        if not throttle.allow_request(request, self):
+            wait = throttle.wait()
+            response = Response(
+                {"detail": "You\u2019ve reached today\u2019s quiz generation limit. Please try again later."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+            if wait:
+                response["Retry-After"] = str(max(1, int(wait)))
+            return response
+
         with transaction.atomic():
             story = get_object_or_404(
                 Story.objects.select_for_update(),
@@ -154,8 +168,20 @@ class QuizDetailView(generics.RetrieveAPIView):
 
 class QuizSubmitView(APIView):
     permission_classes = [IsStudent]
+    throttle_scope = "quiz_submit"
 
     def post(self, request, quiz_id):
+        throttle = QuizSubmitThrottle()
+        if not throttle.allow_request(request, self):
+            wait = throttle.wait()
+            response = Response(
+                {"detail": "You\u2019ve submitted too many quizzes. Please try again later."},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+            if wait:
+                response["Retry-After"] = str(max(1, int(wait)))
+            return response
+
         quiz = get_object_or_404(
             Quiz.objects.prefetch_related("questions"),
             pk=quiz_id,

@@ -292,3 +292,52 @@ class AIQuizGenerationTests(APITestCase):
         response = self.client.post(f"/api/quizzes/generate/{other_story.pk}/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         generate.assert_not_called()
+
+
+class QuizThrottleTests(APITestCase):
+    def setUp(self):
+        self.student_user = User.objects.create_user(username="throttle-student", password="testpass123")
+        self.student_profile = StudentProfile.objects.create(user=self.student_user, role="student", age=8)
+        self.story = Story.objects.create(
+            student=self.student_profile,
+            title="Throttle Story",
+            topic="space",
+            difficulty="easy",
+            age_group="6-8",
+        )
+        add_story_pages(self.story)
+        self.client.force_authenticate(self.student_user)
+        from django.core.cache import cache
+        cache.clear()
+
+    @patch("quizzes.views.generate_json", return_value=make_generated_quiz())
+    def test_quiz_generate_throttle_returns_friendly_429(self, generate):
+        from django.core.cache import cache
+        cache.clear()
+        with self.settings(QUIZ_GENERATE_RATE="1/hour"):
+            first = self.client.post(f"/api/quizzes/generate/{self.story.pk}/")
+            second = self.client.post(f"/api/quizzes/generate/{self.story.pk}/")
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertIn("quiz generation limit", second.data["detail"])
+
+    @patch("quizzes.views.generate_json", return_value=make_generated_quiz())
+    def test_quiz_submit_throttle_returns_friendly_429(self, generate):
+        from django.core.cache import cache
+        cache.clear()
+        generated = self.client.post(f"/api/quizzes/generate/{self.story.pk}/")
+        quiz_id = generated.data["id"]
+        with self.settings(QUIZ_SUBMIT_RATE="1/hour"):
+            first = self.client.post(
+                f"/api/quizzes/{quiz_id}/submit/",
+                {"answers": {}, "time_taken_sec": 10},
+                format="json",
+            )
+            second = self.client.post(
+                f"/api/quizzes/{quiz_id}/submit/",
+                {"answers": {}, "time_taken_sec": 10},
+                format="json",
+            )
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        self.assertEqual(second.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertIn("submitted too many quizzes", second.data["detail"])
